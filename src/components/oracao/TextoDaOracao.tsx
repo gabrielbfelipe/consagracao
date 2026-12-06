@@ -263,13 +263,24 @@ function MisteriosDoRosario({ rosario }: { rosario: Rosario }) {
                 >
                   {m.numero}
                 </span>
-                <span className="font-[family-name:var(--font-livro)] text-[1.08rem] leading-[1.6] text-[var(--texto)]">
-                  <span className="sr-only">Mistério {m.numero}: </span>
-                  {m.misterio}
-                  <span className="block text-[0.98rem] text-[var(--texto-suave)] italic">
-                    Fruto: {m.fruto}
+                {m.oferecimento ? (
+                  <div className="font-[family-name:var(--font-livro)] text-[1.08rem] leading-[1.7] text-[var(--texto)]">
+                    <p className="sr-only">Mistério {m.numero}</p>
+                    <p>{m.oferecimento}</p>
+                    <p className="mt-3 text-[var(--texto-suave)] italic">
+                      Pai-nosso, dez Ave-Marias, Glória-ao-Pai.
+                    </p>
+                    <p className="mt-3">{m.graca}</p>
+                  </div>
+                ) : (
+                  <span className="font-[family-name:var(--font-livro)] text-[1.08rem] leading-[1.6] text-[var(--texto)]">
+                    <span className="sr-only">Mistério {m.numero}: </span>
+                    {m.misterio}
+                    <span className="block text-[0.98rem] text-[var(--texto-suave)] italic">
+                      Fruto: {m.fruto}
+                    </span>
                   </span>
-                </span>
+                )}
               </li>
             ))}
           </ol>

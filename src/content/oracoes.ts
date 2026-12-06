@@ -16,10 +16,18 @@
  * reproduzidos. É escolha de uniformidade: as palavras são as do livro.
  */
 
-import { SANTO_AGOSTINHO_PORTUGUES, paragrafos } from "./transcricoes";
+import {
+  MISTERIOS_DO_ROSARIO,
+  SANTO_AGOSTINHO_PORTUGUES,
+  lerMisterios,
+  paragrafos,
+} from "./transcricoes";
 
 /** O português da oração de Santo Agostinho, quando já foi colado. */
 const AGOSTINHO = paragrafos(SANTO_AGOSTINHO_PORTUGUES);
+
+/** As fórmulas de cada dezena, pelo número romano, quando já foram coladas. */
+const DEZENAS = lerMisterios(MISTERIOS_DO_ROSARIO);
 
 /** Um mesmo dito nas duas línguas. O latim falta quando não há original. */
 export type Bilingue = {
@@ -83,6 +91,10 @@ export type Misterio = {
   misterio: string;
   /** O fruto que Montfort manda pedir por este mistério. */
   fruto: string;
+  /** "Nós vos oferecemos…", quando transcrito do livro. */
+  oferecimento?: string;
+  /** "Graças ao mistério…", quando transcrito do livro. */
+  graca?: string;
 };
 
 export type Rosario = {
@@ -92,6 +104,14 @@ export type Rosario = {
   dezena: string;
   grupos: readonly { nome: string; misterios: readonly Misterio[] }[];
 };
+
+/** Junta a cada mistério as fórmulas do livro, onde já foram coladas. */
+function comTranscricao(grupos: Rosario["grupos"]): Rosario["grupos"] {
+  return grupos.map((g) => ({
+    ...g,
+    misterios: g.misterios.map((m) => ({ ...m, ...DEZENAS.get(m.numero) })),
+  }));
+}
 
 /** A mesma procedência serve a tudo que foi copiado do devocionário. */
 const DEVOCIONARIO =
@@ -1153,7 +1173,7 @@ export const ORACOES: readonly Oracao[] = [
       ],
       dezena:
         "Ofereça a dezena em honra do mistério e peça o seu fruto. Pai-nosso, dez Ave-Marias, Glória-ao-Pai. Ao fim, peça que a graça do mistério desça à sua alma.",
-      grupos: [
+      grupos: comTranscricao([
         {
           nome: "Mistérios gozosos",
           misterios: [
@@ -1247,7 +1267,7 @@ export const ORACOES: readonly Oracao[] = [
             },
           ],
         },
-      ],
+      ]),
     },
     ondeEncontrar:
       "As fórmulas completas de oferecimento de cada dezena estão no método de São Luís Maria, no seu livreto ou devocionário.",

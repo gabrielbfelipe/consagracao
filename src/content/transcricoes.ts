@@ -15,6 +15,42 @@ export const SANTO_AGOSTINHO_PORTUGUES = `
 
 `;
 
+/**
+ * Os mistérios do rosário pelo método de São Luís Maria, em português.
+ *
+ * Cole do jeito que está no livro: o número romano sozinho numa linha
+ * (I, II, III…), depois o "Nós vos oferecemos…", o "Pai-nosso, dez
+ * Ave-Marias, Glória-ao-Pai." e o "Graças ao mistério…", separados por
+ * linhas em branco. Os títulos (MISTÉRIOS GOZOSOS etc.) podem ficar: são
+ * ignorados. Os mistérios que faltarem continuam mostrados em resumo.
+ */
+export const MISTERIOS_DO_ROSARIO = `
+
+`;
+
+/** O que o livro diz em cada dezena. */
+export type DezenaTranscrita = { oferecimento: string; graca: string };
+
+/** Lê os mistérios colados, pelo número romano de cada um. */
+export function lerMisterios(texto: string): Map<string, DezenaTranscrita> {
+  const lidos = new Map<string, DezenaTranscrita>();
+  let numero: string | null = null;
+  let oferecimento = "";
+
+  for (const p of paragrafos(texto)) {
+    if (/^[IVXL]+$/.test(p)) {
+      numero = p;
+      oferecimento = "";
+    } else if (numero && p.startsWith("Nós vos oferecemos")) {
+      oferecimento = p;
+    } else if (numero && oferecimento && p.startsWith("Graças ao mistério")) {
+      lidos.set(numero, { oferecimento, graca: p });
+      numero = null;
+    }
+  }
+  return lidos;
+}
+
 /** Divide um texto colado em parágrafos, pelas linhas em branco. */
 export function paragrafos(texto: string): string[] {
   return texto
