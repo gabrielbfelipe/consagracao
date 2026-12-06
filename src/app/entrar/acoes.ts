@@ -60,6 +60,25 @@ export async function entrar(
   });
 
   if (error) {
+    // Credencial recusada é o caso comum, e a mensagem não diz qual dos
+    // dois estava errado. Tudo o mais — servidor de autenticação fora do ar,
+    // projeto pausado, chave trocada — não é culpa de quem digitou, e
+    // dizer "senha errada" nesses casos faz a pessoa duvidar da própria
+    // senha. O log leva só o código e o status, nunca o e-mail.
+    if (error.code !== "invalid_credentials") {
+      console.error("entrar: o Supabase recusou por outro motivo", {
+        code: error.code,
+        status: error.status,
+        name: error.name,
+        message: error.message,
+      });
+    }
+    const foraDoAr = !error.status || error.status >= 500;
+    if (foraDoAr) {
+      return recusar(
+        "Não consegui falar com o servidor agora. A sua senha não foi recusada — tente de novo em alguns minutos.",
+      );
+    }
     return recusar("E-mail ou senha não conferem. Confira e tente de novo.");
   }
 
