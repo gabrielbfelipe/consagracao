@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { CondutorDoDia } from "@/components/jornada/CondutorDoDia";
-import { diaPorNumero } from "@/content/jornada";
+import { diaPorNumero, oracoesDoDia } from "@/content/jornada";
 import { TOTAL_DIAS, etapaDoDia } from "@/lib/jornada/etapas";
 import { jornadaAtual } from "@/lib/jornada/repositorio";
 import { clienteServidor } from "@/lib/supabase/servidor";
@@ -76,6 +76,7 @@ export default async function DiaDaJornada({ params }: Props) {
               jornadaId={jornada.id}
               passosFeitos={jornada.progresso.get(numero) ?? []}
               textos={textos}
+              oracoes={oracoesDoDia(numero)}
             />
           ) : (
             <EmPreparacao numero={numero} />

@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { DIAS, diaPorNumero } from "@/content/jornada";
+import { DIAS, diaPorNumero, oracoesDoDia } from "@/content/jornada";
 import { TOTAL_DIAS, etapaDoDia } from "@/lib/jornada/etapas";
-import { oracaoPorId } from "@/content/oracoes";
 import { PorticoDaSala } from "@/components/navegacao/PorticoDaSala";
 import { Rodape } from "@/components/vitrine/Rodape";
 import { Passagem } from "@/components/atmosphere/Passagem";
@@ -85,7 +84,7 @@ export default async function DiaPreliminar({ params }: Props) {
   const etapa = etapaDoDia(n);
   const anterior = n > 1 ? n - 1 : null;
   const proximo = n < PRELIMINARES.length ? n + 1 : null;
-  const oracao = d.oracao.id ? oracaoPorId(d.oracao.id) : null;
+  const oracoes = oracoesDoDia(n);
 
   return (
     <Passagem>
@@ -128,9 +127,9 @@ export default async function DiaPreliminar({ params }: Props) {
               <p className="voz-livro text-[var(--texto-suave)]">
                 Hoje se lê do parágrafo {d.leitura.de} ao {d.leitura.ate} do
                 Tratado da Verdadeira Devoção. Os números são os mesmos em
-                qualquer edição numerada, de modo que serve o exemplar que
-                você tiver em mãos — o texto de São Luís Maria não é
-                reproduzido aqui, por respeito a quem o traduziu e publicou.
+                qualquer edição numerada, de modo que serve o exemplar que você
+                tiver em mãos — o texto de São Luís Maria não é reproduzido
+                aqui, por respeito a quem o traduziu e publicou.
               </p>
             </Secao>
 
@@ -160,23 +159,31 @@ export default async function DiaPreliminar({ params }: Props) {
               </ol>
             </Secao>
 
-            <Secao titulo="A oração de hoje">
-              <p className="font-[family-name:var(--font-livro)] text-[1.5rem] leading-snug text-[var(--texto)]">
-                {d.oracao.nome}
+            <Secao titulo="As orações de hoje">
+              <p className="voz-livro text-[var(--texto-suave)]">
+                Nos doze dias preliminares, Montfort manda rezar todos os dias
+                as mesmas orações.
               </p>
-              <p className="voz-livro mt-4 text-[var(--texto-suave)]">
-                {d.oracao.motivo}
-              </p>
-              {oracao && (
-                <Link
-                  href={`/biblioteca/${oracao.id}`}
-                  className="mt-6 inline-block font-[family-name:var(--font-livro)] text-[var(--realce)] underline
-                    decoration-[color-mix(in_oklab,var(--realce)_45%,transparent)] underline-offset-[7px]
-                    transition-opacity hover:opacity-75"
-                >
-                  Ler o texto completo na biblioteca
-                </Link>
-              )}
+              <ol className="mt-6 space-y-3">
+                {oracoes.map(({ nome, oracao }, i) => (
+                  <li key={oracao.id} className="flex gap-4">
+                    <span
+                      aria-hidden
+                      className="font-[family-name:var(--font-livro)] text-[var(--realce)] tabular-nums"
+                    >
+                      {i + 1}.
+                    </span>
+                    <Link
+                      href={`/biblioteca/${oracao.id}`}
+                      className="font-[family-name:var(--font-livro)] text-[1.3rem] leading-snug text-[var(--texto)] underline
+                        decoration-[color-mix(in_oklab,var(--realce)_45%,transparent)] underline-offset-[7px]
+                        transition-opacity hover:opacity-75"
+                    >
+                      {nome}
+                    </Link>
+                  </li>
+                ))}
+              </ol>
             </Secao>
 
             <Secao titulo="O exercício do dia">
@@ -209,11 +216,10 @@ export default async function DiaPreliminar({ params }: Props) {
               </h2>
               <p className="voz-livro mt-4 text-[var(--texto-suave)]">
                 Os doze dias preliminares estão abertos aqui para serem lidos
-                por quem quiser, sem conta e sem compromisso. O caminho
-                inteiro — as três semanas seguintes, o diário, a carta que
-                você escreve no primeiro dia e só reabre no dia da
-                consagração, e a conta dos dias até lá — fica do outro lado
-                da porta, e é de graça.
+                por quem quiser, sem conta e sem compromisso. O caminho inteiro
+                — as três semanas seguintes, o diário, a carta que você escreve
+                no primeiro dia e só reabre no dia da consagração, e a conta dos
+                dias até lá — fica do outro lado da porta, e é de graça.
               </p>
               <Link
                 href="/calendario"

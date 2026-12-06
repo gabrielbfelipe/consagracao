@@ -42,6 +42,9 @@
  * tratado como rascunho.
  */
 
+import { etapaDoDia, type EtapaId } from "@/lib/jornada/etapas";
+import { oracaoPorId, type Oracao } from "./oracoes";
+
 /** O Tratado vai do § 1 ao § 273 em qualquer edição numerada. */
 export const PRIMEIRO_PARAGRAFO = 1;
 export const ULTIMO_PARAGRAFO = 273;
@@ -64,13 +67,6 @@ export type Dia = {
   };
   /** Poucas perguntas, para meditar e não para responder por escrito. */
   meditacao: string[];
-  /** A oração do dia, pelo nome com que aparece na biblioteca. */
-  oracao: {
-    nome: string;
-    motivo: string;
-    /** id em content/oracoes.ts, quando o texto já está na biblioteca. */
-    id?: string;
-  };
   /** Algo concreto para fazer hoje. */
   exercicio: string;
   /** Frase curta para repetir ao longo do dia. */
@@ -81,58 +77,92 @@ export type Dia = {
 };
 
 /**
- * O que se reza em cada etapa, conforme os § 228 a 230.
+ * O que se reza em cada etapa, conforme os § 227 a 230.
  *
- * Montfort não distribui orações dia a dia: prescreve-as por semana, e todas
- * se repetem todo dia daquela semana. Por isso isto fica fora da lista dos
- * dias — repeti-lo trinta e três vezes seria dizer trinta e três vezes a
- * mesma coisa, e esconder que o essencial da preparação é justamente a
- * repetição.
+ * Montfort não distribui orações dia a dia: prescreve-as por etapa, e todas
+ * se repetem todo dia daquela etapa. Por isso o passo "Reze" de cada dia
+ * mostra a lista inteira da sua etapa, e não uma oração escolhida para o
+ * dia — o essencial da preparação é justamente a repetição.
+ *
+ * A Ave, Estrela do Mar continua nas três semanas porque o § 228 a manda
+ * rezar na primeira e os § 229 e 230 mandam continuar com a mesma
+ * disciplina. A Ladainha do Sagrado Coração, na terceira, é acréscimo da
+ * casa, e não prescrição do Tratado.
  */
+export type OracaoDaEtapa = {
+  /** id em content/oracoes.ts. */
+  id: string;
+  /** Como aparece na lista, quando difere do nome da biblioteca. */
+  nome?: string;
+};
+
 export const DISCIPLINA_DAS_SEMANAS: readonly {
-  etapa: string;
+  etapa: EtapaId;
   fonte: string;
-  todoDia: string[];
+  oracoes: readonly OracaoDaEtapa[];
   nota?: string;
 }[] = [
   {
-    etapa: "Dias preliminares",
+    etapa: "preliminares",
     fonte: "§ 227",
-    todoDia: ["Vinde, Espírito Criador", "Ave, Estrela do Mar"],
+    oracoes: [{ id: "veni-creator" }, { id: "ave-maris-stella" }],
     nota: "São doze dias para desapegar-se do espírito do mundo, contrário ao de Jesus Cristo.",
   },
   {
-    etapa: "Conhecimento de si mesmo",
+    etapa: "conhecimento-de-si",
     fonte: "§ 228",
-    todoDia: [
-      "Ladainha do Espírito Santo, e a oração que a segue",
-      "Ave, Estrela do Mar",
-      "Ladainha de Nossa Senhora",
+    oracoes: [
+      { id: "ladainha-do-espirito-santo" },
+      { id: "ave-maris-stella" },
+      { id: "ladainha-de-nossa-senhora" },
     ],
     nota: "Tudo em espírito de humildade, pedindo o conhecimento de si e a contrição dos próprios pecados. Montfort sugere repetir ao longo do dia: “Domine, ut videam” — Senhor, que eu veja; e “Noverim me” — que eu me conheça.",
   },
   {
-    etapa: "Conhecimento de Nossa Senhora",
+    etapa: "conhecimento-de-maria",
     fonte: "§ 229",
-    todoDia: [
-      "Ladainha do Espírito Santo",
-      "Ave, Estrela do Mar",
-      "O rosário, ou ao menos um terço, nesta intenção",
+    oracoes: [
+      { id: "ladainha-do-espirito-santo" },
+      { id: "ave-maris-stella" },
+      {
+        id: "santo-rosario",
+        nome: "O rosário, ou ao menos um terço, meditando os mistérios",
+      },
     ],
     nota: "A mesma disciplina da semana anterior, e mais o rosário todos os dias. Pede-se ao Espírito Santo o conhecimento daquela que ele cobriu com sua sombra.",
   },
   {
-    etapa: "Conhecimento de Jesus Cristo",
+    etapa: "conhecimento-de-jesus",
     fonte: "§ 230",
-    todoDia: [
-      "Ladainha do Espírito Santo",
-      "Ave, Estrela do Mar",
-      "Ladainha do Santíssimo Nome de Jesus",
-      "A oração de santo Agostinho que está no § 67",
+    oracoes: [
+      { id: "ladainha-do-espirito-santo" },
+      { id: "ave-maris-stella" },
+      { id: "oracao-de-santo-agostinho" },
+      { id: "ladainha-do-santissimo-nome-de-jesus" },
+      { id: "ladainha-do-sagrado-coracao-de-jesus" },
     ],
     nota: "Montfort manda repetir cem vezes ao dia, se for preciso: “Noverim te” — Senhor, que eu vos conheça.",
   },
 ] as const;
+
+/** A disciplina de oração da etapa a que o dia pertence. */
+export function disciplinaDoDia(dia: number) {
+  const etapa = etapaDoDia(dia).id;
+  return DISCIPLINA_DAS_SEMANAS.find((d) => d.etapa === etapa)!;
+}
+
+/** O nome com que a oração aparece na lista da etapa. */
+export function nomeNaEtapa(o: OracaoDaEtapa): string {
+  return o.nome ?? oracaoPorId(o.id)!.nome;
+}
+
+/** As orações de um dia, já com o texto, na ordem em que se rezam. */
+export function oracoesDoDia(dia: number): { nome: string; oracao: Oracao }[] {
+  return disciplinaDoDia(dia).oracoes.map((o) => ({
+    nome: nomeNaEtapa(o),
+    oracao: oracaoPorId(o.id)!,
+  }));
+}
 
 export const DIAS: readonly Dia[] = [
   // ======================================================================
@@ -159,12 +189,6 @@ export const DIAS: readonly Dia[] = [
       "O que eu espero que seja diferente em mim daqui a trinta e três dias?",
       "Existe algo que eu já sei que não vou querer entregar?",
     ],
-    oracao: {
-      id: "veni-creator",
-      nome: "Vinde, Espírito Criador",
-      motivo:
-        "Começa-se pedindo luz, porque nada do que vem a seguir se faz por esforço próprio.",
-    },
     exercicio:
       "Escolha um horário fixo para os próximos trinta e três dias e proteja-o. Vinte minutos bastam, desde que sejam sempre os mesmos.",
     jaculatoria: "Totus tuus — inteiramente vosso.",
@@ -191,12 +215,6 @@ export const DIAS: readonly Dia[] = [
       "Há em mim alguma desconfiança quanto a esta devoção? De onde ela vem?",
       "Que coisas importantes da minha vida passaram despercebidas por serem silenciosas?",
     ],
-    oracao: {
-      id: "ave-maris-stella",
-      nome: "Ave, Estrela do Mar",
-      motivo:
-        "Um hino antigo que pede caminho seguro a quem navega — e é disso que se trata nestes primeiros dias.",
-    },
     exercicio:
       "Fique cinco minutos em silêncio diante de uma imagem de Nossa Senhora, sem pedir nada. Só olhando.",
     jaculatoria: "Mostrai-vos minha mãe.",
@@ -222,12 +240,6 @@ export const DIAS: readonly Dia[] = [
       "Onde eu confundo ser importante com ser necessário?",
       "O que em mim foi dado, e eu trato como conquistado?",
     ],
-    oracao: {
-      id: "veni-creator",
-      nome: "Vinde, Espírito Criador",
-      motivo:
-        "Pede-se entendimento, que é dom, antes de julgar o que se está lendo.",
-    },
     exercicio:
       "Escreva três coisas boas que você tem e não escolheu: uma pessoa, uma circunstância, uma capacidade.",
     jaculatoria: "Tudo o que tenho, recebi.",
@@ -253,11 +265,6 @@ export const DIAS: readonly Dia[] = [
       "Eu rezo ao Espírito Santo alguma vez, ou só falo d'Ele?",
       "O que é mais fácil em mim: esforçar-me ou deixar-me moldar?",
     ],
-    oracao: {
-      id: "veni-creator",
-      nome: "Vinde, Espírito Criador",
-      motivo: "É o hino ao Espírito que forma Cristo em quem se deixa formar.",
-    },
     exercicio:
       "Faça hoje uma tarefa comum devagar de propósito — lavar a louça, caminhar, comer — sem nenhuma tela por perto.",
     jaculatoria: "Vinde, Espírito Santo, formai Cristo em mim.",
@@ -284,11 +291,6 @@ export const DIAS: readonly Dia[] = [
       "O que eu peço a ela? E o que nunca pensei em pedir?",
       "Que parte da minha formação cristã veio por mãos de mulheres?",
     ],
-    oracao: {
-      id: "ave-maris-stella",
-      nome: "Ave, Estrela do Mar",
-      motivo: "Chama-se estrela aquela por quem a luz chega, e não a luz.",
-    },
     exercicio:
       "Leve hoje a Nossa Senhora um pedido que você nunca fez por achá-lo pequeno demais.",
     jaculatoria: "Por vós, até Ele.",
@@ -314,11 +316,6 @@ export const DIAS: readonly Dia[] = [
       "Eu julgo o que leio pelo que diz, ou pelo que temo que queira dizer?",
       "A quem eu poderia levar esta dúvida com honestidade?",
     ],
-    oracao: {
-      id: "veni-creator",
-      nome: "Vinde, Espírito Criador",
-      motivo: "Pede-se o espírito de inteligência, que é dom e não esforço.",
-    },
     exercicio:
       "Anote a frase do livro que mais lhe custou aceitar hoje. Guarde-a; ela volta no dia 26.",
     jaculatoria: "Senhor, que eu veja.",
@@ -344,11 +341,6 @@ export const DIAS: readonly Dia[] = [
       "Eu creio que a minha vida tem lugar em algo maior do que ela?",
       "Que santo eu conheço que parece ter sido formado assim?",
     ],
-    oracao: {
-      id: "ave-maris-stella",
-      nome: "Ave, Estrela do Mar",
-      motivo: "O hino de quem navega sem ver a margem.",
-    },
     exercicio:
       "Leia hoje a vida de um santo marcado pela devoção a Nossa Senhora. Vinte minutos bastam.",
     jaculatoria: "Vinde, Espírito Santo, pela vossa esposa fidelíssima.",
@@ -374,12 +366,6 @@ export const DIAS: readonly Dia[] = [
       "Que liberdade eu invejo em alguém?",
       "Se eu não precisasse provar nada a ninguém, o que faria diferente amanhã?",
     ],
-    oracao: {
-      id: "magnificat",
-      nome: "Magnificat",
-      motivo:
-        "O cântico em que os poderosos descem e os humildes sobem — o avesso do mundo, dito por quem não tinha nada.",
-    },
     exercicio:
       "Separe hoje algo seu que tem valor e dê a quem precisa. Não o que sobra: algo que você usaria.",
     jaculatoria: "Nada de meu.",
@@ -406,12 +392,6 @@ export const DIAS: readonly Dia[] = [
       "Em que parte da minha vida eu ainda não o deixei entrar?",
       "A minha devoção a Maria me aproxima d'Ele, ou substitui Ele?",
     ],
-    oracao: {
-      id: "jesus-vivente-em-maria",
-      nome: "Ó Jesus vivente em Maria",
-      motivo:
-        "A oração com que Montfort fecha o caminho, pedindo que Cristo viva em nós como viveu nela.",
-    },
     exercicio:
       "Passe quinze minutos em silêncio, sem ler e sem pedir nada. Apenas na presença.",
     jaculatoria: "Jesus vivente em Maria, vinde viver em mim.",
@@ -437,11 +417,6 @@ export const DIAS: readonly Dia[] = [
       "O que muda se eu não me pertenço?",
       "Em que a palavra escravidão me incomoda, e em que ela me descreve?",
     ],
-    oracao: {
-      id: "ave-maris-stella",
-      nome: "Ave, Estrela do Mar",
-      motivo: "“Solve vincla reis” — desata as prisões dos culpados.",
-    },
     exercicio:
       "Abra o extrato e a agenda do último mês. Sem julgar, escreva as três coisas que mais consumiram seu dinheiro e seu tempo.",
     jaculatoria: "Senhor, eu sou vosso.",
@@ -468,12 +443,6 @@ export const DIAS: readonly Dia[] = [
       "A que eu renunciaria hoje, se renunciasse de verdade?",
       "O que na minha vida contradiz o que eu digo crer?",
     ],
-    oracao: {
-      id: "ladainha-do-espirito-santo",
-      nome: "Ladainha do Espírito Santo",
-      motivo:
-        "Aquele que agiu no batismo é o mesmo a quem se pede memória do que ali se prometeu.",
-    },
     exercicio:
       "Procure a data do seu batismo. Se não souber, peça à paróquia onde foi batizado.",
     jaculatoria: "Renuncio, e me dou.",
@@ -499,12 +468,6 @@ export const DIAS: readonly Dia[] = [
       "Quando me contrariam, o que dói: o erro, ou não ter sido eu a decidir?",
       "Estou pronto para olhar para dentro durante sete dias seguidos?",
     ],
-    oracao: {
-      id: "veni-creator",
-      nome: "Vinde, Espírito Criador",
-      motivo:
-        "Antes de abrir a primeira semana, pede-se de novo a luz — porque o que vem agora não se vê sem ela.",
-    },
     exercicio:
       "Marque hoje a sua confissão, se ainda não marcou. O § 231 a pede antes do dia da consagração.",
     jaculatoria: "Não a minha vontade, mas a vossa.",
@@ -536,12 +499,6 @@ export const DIAS: readonly Dia[] = [
       "Que graça clara eu recebi e deixei esfriar?",
       "A quem eu confiaria algo precioso de verdade? Por quê?",
     ],
-    oracao: {
-      id: "ladainha-do-espirito-santo",
-      nome: "Ladainha do Espírito Santo",
-      motivo:
-        "Pede-se o dom da verdade antes de olhar para dentro, para que o olhar não se torne acusação.",
-    },
     exercicio:
       "Peça desculpas hoje a alguém a quem você deve um pedido de desculpas, mesmo que antigo e pequeno.",
     jaculatoria: "Noverim me — que eu me conheça.",
@@ -568,12 +525,6 @@ export const DIAS: readonly Dia[] = [
       "Minha devoção já me serviu de desculpa para não mudar?",
       "O que eu faço por costume e já não sei por quê?",
     ],
-    oracao: {
-      id: "ladainha-de-nossa-senhora",
-      nome: "Ladainha de Nossa Senhora",
-      motivo:
-        "O § 228 manda rezá-la todo dia desta semana. Entre os títulos está Refúgio dos pecadores.",
-    },
     exercicio:
       "Escolha uma prática sua que virou automatismo e faça-a hoje com atenção inteira — ou deixe-a de lado.",
     jaculatoria: "Senhor, tende piedade de mim.",
@@ -599,12 +550,6 @@ export const DIAS: readonly Dia[] = [
       "Que devoção eu comecei com entusiasmo e larguei?",
       "O que eu peço mais vezes? O que isso diz de mim?",
     ],
-    oracao: {
-      id: "ladainha-do-espirito-santo",
-      nome: "Ladainha do Espírito Santo",
-      motivo:
-        "Na primeira semana ela se repete todo dia, conforme o § 228, junto com a oração que a segue.",
-    },
     exercicio:
       "Reze hoje sem pedir nada para si. Só agradecimento e intercessão por outros.",
     jaculatoria: "Não pelo que recebo, mas por quem sois.",
@@ -630,12 +575,6 @@ export const DIAS: readonly Dia[] = [
       "Eu continuaria rezando se não sentisse nada por um ano?",
       "Que virtude dela me parece mais distante de mim?",
     ],
-    oracao: {
-      id: "ladainha-de-nossa-senhora",
-      nome: "Ladainha de Nossa Senhora",
-      motivo:
-        "Cada invocação é um título antigo; rezá-las devagar é conhecê-la pelos nomes que a Igreja lhe deu.",
-    },
     exercicio:
       "Escolha uma virtude de Nossa Senhora e pratique-a hoje numa situação concreta que você já sabe qual é.",
     jaculatoria: "Tornai-me vosso de verdade.",
@@ -661,12 +600,6 @@ export const DIAS: readonly Dia[] = [
       "Qual é a diferença, na minha vida, entre dar e dar-me?",
       "O que eu ainda não ofereci a ninguém?",
     ],
-    oracao: {
-      id: "ave-maris-stella",
-      nome: "Ave, Estrela do Mar",
-      motivo:
-        "O § 228 manda recitá-lo todos os dias desta semana, junto com as ladainhas.",
-    },
     exercicio:
       "Prepare a sua confissão por escrito. Não a lista inteira da vida: o que pesa agora.",
     jaculatoria: "Domine, ut videam — Senhor, que eu veja.",
@@ -692,12 +625,6 @@ export const DIAS: readonly Dia[] = [
       "Entregar os meus méritos me assusta? Por quê?",
       "Por quem eu rezo, e custaria deixar de dirigir essas orações eu mesmo?",
     ],
-    oracao: {
-      id: "ladainha-de-nossa-senhora",
-      nome: "Ladainha de Nossa Senhora",
-      motivo:
-        "Antes de se dar a alguém, convém passar devagar pelos nomes dessa pessoa.",
-    },
     exercicio:
       "Escreva o que você ainda não quer entregar. Não para resolver hoje: para saber o que é.",
     jaculatoria: "Tudo vosso, e por vós tudo d'Ele.",
@@ -723,12 +650,6 @@ export const DIAS: readonly Dia[] = [
       "Eu me sinto menor e mais leve, ou menor e mais pesado? O que isso diz?",
       "O que eu levo desta semana para a próxima?",
     ],
-    oracao: {
-      id: "ladainha-do-espirito-santo",
-      nome: "Ladainha do Espírito Santo",
-      motivo:
-        "Fecha-se a semana pedindo o que o § 228 chama de fundamento de todas as outras graças.",
-    },
     exercicio:
       "Releia o que escreveu no diário desde o dia 13. Sublinhe uma frase que seja verdadeira.",
     jaculatoria: "Senhor, que eu me conheça, e que eu vos conheça.",
@@ -760,12 +681,6 @@ export const DIAS: readonly Dia[] = [
       "Releia a objeção que escrevi no dia 2. Ela ainda está de pé?",
       "O que muda em mim se eu a tratar como mãe, e não como personagem?",
     ],
-    oracao: {
-      id: "ladainha-de-nossa-senhora",
-      nome: "Ladainha de Nossa Senhora",
-      motivo:
-        "Cada invocação é um título antigo; rezá-las devagar é conhecê-la pelos nomes que a Igreja lhe deu.",
-    },
     exercicio:
       "Reze hoje um terço inteiro, sem pressa e sem fazer outra coisa ao mesmo tempo.",
     jaculatoria: "Mãe, ensinai-me a conhecer vosso Filho.",
@@ -792,12 +707,6 @@ export const DIAS: readonly Dia[] = [
       "Eu confio em alguém a ponto de deixar essa pessoa escolher por mim?",
       "O que eu gostaria que fosse purificado antes de chegar a Deus?",
     ],
-    oracao: {
-      id: "ave-maris-stella",
-      nome: "Ave, Estrela do Mar",
-      motivo:
-        "O § 229 manda repeti-lo todos os dias também nesta semana, junto com as ladainhas.",
-    },
     exercicio: "Faça hoje uma boa ação que ninguém venha a saber que foi sua.",
     jaculatoria: "Apresentai-me vós.",
     resolucao:
@@ -823,12 +732,6 @@ export const DIAS: readonly Dia[] = [
       "O que eu já tentei fazer sozinho e não deu certo?",
       "Eu confio o bastante para ser conduzido?",
     ],
-    oracao: {
-      id: "ladainha-do-espirito-santo",
-      nome: "Ladainha do Espírito Santo",
-      motivo:
-        "Nesta semana pede-se a ele o conhecimento daquela que ele cobriu com sua sombra.",
-    },
     exercicio:
       "Converse hoje com alguém que já se consagrou, ou com um sacerdote, sobre a sua objeção.",
     jaculatoria: "Conduzi-me, que eu não sei o caminho.",
@@ -854,11 +757,6 @@ export const DIAS: readonly Dia[] = [
       "O escrúpulo me visita? Em que assunto?",
       "O que eu faria se não tivesse de acertar sempre?",
     ],
-    oracao: {
-      id: "ladainha-de-nossa-senhora",
-      nome: "Ladainha de Nossa Senhora",
-      motivo: "Entre os títulos está Consoladora dos aflitos.",
-    },
     exercicio:
       "Entregue hoje, em voz alta, uma preocupação concreta — e não volte a ela até amanhã.",
     jaculatoria: "Cuidai vós, que eu não sei.",
@@ -884,11 +782,6 @@ export const DIAS: readonly Dia[] = [
       "Quem eu nunca pensei em incluir?",
       "Custaria entregar as minhas orações a quem as distribuísse melhor?",
     ],
-    oracao: {
-      id: "magnificat",
-      nome: "Magnificat",
-      motivo: "O cântico de quem recebeu para transbordar.",
-    },
     exercicio:
       "Escreva o nome de três pessoas e reze por elas hoje — uma delas, alguém que você não conhece bem.",
     jaculatoria: "Por quem vós quiserdes.",
@@ -914,11 +807,6 @@ export const DIAS: readonly Dia[] = [
       "De que eu precisaria ser revestido hoje?",
       "Há alguma coisa em mim que eu insisto em apresentar sozinho?",
     ],
-    oracao: {
-      id: "ave-maris-stella",
-      nome: "Ave, Estrela do Mar",
-      motivo: "Hino de quem é conduzido, e não de quem conduz.",
-    },
     exercicio:
       "Reze hoje um mistério do terço pensando em cada cena, sem pressa de terminar a dezena.",
     jaculatoria: "Revesti-me de vosso Filho.",
@@ -944,12 +832,6 @@ export const DIAS: readonly Dia[] = [
       "Releia a frase que anotei no dia 6, a que mais me custou aceitar. O que mudou?",
       "Estou pronto para a última semana?",
     ],
-    oracao: {
-      id: "ladainha-do-espirito-santo",
-      nome: "Ladainha do Espírito Santo",
-      motivo:
-        "Fecha-se a semana pedindo a ele o conhecimento que se pediu durante sete dias.",
-    },
     exercicio:
       "Reze hoje o terço inteiro, os três mistérios, se o seu dia permitir. Se não permitir, um, com atenção.",
     jaculatoria: "Mãe, conduzi-me a Ele.",
@@ -982,12 +864,6 @@ export const DIAS: readonly Dia[] = [
       "Qual destes efeitos eu já reconheço começando?",
       "O que eu espero sentir no Grande Dia? E se não sentir nada?",
     ],
-    oracao: {
-      id: "jesus-vivente-em-maria",
-      nome: "Ó Jesus vivente em Maria",
-      motivo:
-        "A oração com que Montfort fecha o caminho, pedindo que Cristo viva em nós como viveu nela.",
-    },
     exercicio:
       "Passe quinze minutos em silêncio, sem ler e sem pedir nada. Apenas na presença.",
     jaculatoria: "Noverim te — Senhor, que eu vos conheça.",
@@ -1014,11 +890,6 @@ export const DIAS: readonly Dia[] = [
       "Quanto tempo por semana eu passo com Ele sem pedir nada?",
       "Eu quero isto por mim, ou pela glória d'Ele?",
     ],
-    oracao: {
-      nome: "Oração de santo Agostinho (§ 67)",
-      motivo:
-        "É a oração que o § 230 prescreve para todos os dias desta semana. Está no seu exemplar, no corpo do § 67.",
-    },
     exercicio:
       "Repita o pedido ao longo do dia, nos intervalos: no trânsito, na fila, antes de dormir.",
     jaculatoria: "Noverim te — Senhor, que eu vos conheça.",
@@ -1044,12 +915,6 @@ export const DIAS: readonly Dia[] = [
       "Que tributo eu vou oferecer, e por quê?",
       "O que significa, concretamente, pertencer a Ele a partir de sexta-feira?",
     ],
-    oracao: {
-      id: "ladainha-do-santissimo-nome-de-jesus",
-      nome: "Ladainha do Santíssimo Nome de Jesus",
-      motivo:
-        "O § 230 acrescenta-a às orações desta semana, junto com as já conhecidas.",
-    },
     exercicio:
       "Procure agora, no seu exemplar, a fórmula de consagração — ela está nas páginas finais, depois do Tratado. Marque a página.",
     jaculatoria: "Jesus, eu sou vosso.",
@@ -1075,11 +940,6 @@ export const DIAS: readonly Dia[] = [
       "O que eu faço para me lembrar do que decido?",
       "Eu me envergonho de algum sinal visível? Diante de quem?",
     ],
-    oracao: {
-      id: "ladainha-do-santissimo-nome-de-jesus",
-      nome: "Ladainha do Santíssimo Nome de Jesus",
-      motivo: "Os nomes d'Ele, repetidos, ensinam mais do que explicações.",
-    },
     exercicio:
       "Decida se vai adotar algum sinal exterior — e, se sim, qual, e a partir de quando.",
     jaculatoria: "Preso de bom grado.",
@@ -1105,11 +965,6 @@ export const DIAS: readonly Dia[] = [
       "O que eu agradeço de verdade?",
       "O que mudou no meu critério desde o dia 1?",
     ],
-    oracao: {
-      id: "magnificat",
-      nome: "Magnificat",
-      motivo: "O cântico dela, para agradecer o que estes trinta dias deram.",
-    },
     exercicio:
       "Reze hoje uma só dezena, devagar, pensando em cada palavra. Uma só.",
     jaculatoria: "A minha alma engrandece o Senhor.",
@@ -1135,12 +990,6 @@ export const DIAS: readonly Dia[] = [
       "Como será o meu dia 34?",
       "O que eu quero que permaneça disto daqui a um ano?",
     ],
-    oracao: {
-      id: "jesus-vivente-em-maria",
-      nome: "Ó Jesus vivente em Maria",
-      motivo:
-        "A oração que pede exatamente isto: que Ele viva e aja em mim como nela.",
-    },
     exercicio:
       "Escolha uma das quatro preposições e escreva, em uma frase, como ela se parecerá na sua semana.",
     jaculatoria: "Por vós, convosco, em vós e para vós.",
@@ -1167,12 +1016,6 @@ export const DIAS: readonly Dia[] = [
       "O que eu diria a mim mesmo do dia 1, se pudesse?",
       "Com que disposição eu quero acordar amanhã?",
     ],
-    oracao: {
-      id: "ave-maris-stella",
-      nome: "Ave, Estrela do Mar",
-      motivo:
-        "O hino que acompanhou a preparação inteira, rezado hoje pela última vez antes da entrega.",
-    },
     exercicio:
       "Deixe separado o que vai precisar amanhã: a fórmula, o horário, o lugar, o tributo que escolheu.",
     jaculatoria: "Amanhã, inteiramente vosso.",

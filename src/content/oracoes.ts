@@ -16,6 +16,11 @@
  * reproduzidos. É escolha de uniformidade: as palavras são as do livro.
  */
 
+import { SANTO_AGOSTINHO_PORTUGUES, paragrafos } from "./transcricoes";
+
+/** O português da oração de Santo Agostinho, quando já foi colado. */
+const AGOSTINHO = paragrafos(SANTO_AGOSTINHO_PORTUGUES);
+
 /** Um mesmo dito nas duas línguas. O latim falta quando não há original. */
 export type Bilingue = {
   latim?: string;
@@ -58,10 +63,34 @@ export type Oracao = {
   ladainha?: readonly BlocoDeLadainha[];
   /** O que se diz depois do corpo, quando o livro o traz. */
   fecho?: Fecho;
+  /** Os mistérios, quando a oração é o rosário. */
+  rosario?: Rosario;
+  /**
+   * Onde a pessoa encontra o texto português, quando ele não é reproduzido
+   * aqui — por pertencer à tradução de alguém.
+   */
+  ondeEncontrar?: string;
   /** Falso enquanto a tradução não passou por revisão. */
   revisada: boolean;
   /** De onde veio o texto português. */
   procedencia: string;
+};
+
+/** Um mistério do rosário e a graça que se pede por ele. */
+export type Misterio = {
+  numero: string;
+  /** O que se contempla. */
+  misterio: string;
+  /** O fruto que Montfort manda pedir por este mistério. */
+  fruto: string;
+};
+
+export type Rosario = {
+  /** O que se reza antes do primeiro mistério. */
+  abertura: readonly string[];
+  /** O que se reza em cada dezena. */
+  dezena: string;
+  grupos: readonly { nome: string; misterios: readonly Misterio[] }[];
 };
 
 /** A mesma procedência serve a tudo que foi copiado do devocionário. */
@@ -1108,6 +1137,149 @@ export const ORACOES: readonly Oracao[] = [
     ],
     revisada: false,
     procedencia: "Tradução própria a partir do latim.",
+  },
+  {
+    id: "santo-rosario",
+    nome: "O Santo Rosário",
+    proposito:
+      "A segunda semana pede o rosário todos os dias, ou ao menos um terço, para conhecer Nossa Senhora. Reza-se pelo método de São Luís Maria: em cada dezena, contempla-se um mistério e pede-se o seu fruto.",
+    origem:
+      "Método de São Luís Maria Grignion de Montfort, início do século XVIII",
+    rosario: {
+      abertura: [
+        "Comece unindo-se a todos os santos do céu, aos justos da terra e às almas fiéis presentes, e renunciando às distrações que vierem durante a oração.",
+        "Ofereça à Santíssima Trindade o Credo, pelos mistérios da fé; e o Pai-nosso com as três Ave-Marias, pela unidade de sua essência e pela trindade de suas pessoas — pedindo fé viva, esperança firme e caridade ardente.",
+        "Credo, Pai-nosso, três Ave-Marias, Glória-ao-Pai.",
+      ],
+      dezena:
+        "Ofereça a dezena em honra do mistério e peça o seu fruto. Pai-nosso, dez Ave-Marias, Glória-ao-Pai. Ao fim, peça que a graça do mistério desça à sua alma.",
+      grupos: [
+        {
+          nome: "Mistérios gozosos",
+          misterios: [
+            {
+              numero: "I",
+              misterio: "A Encarnação no seio de Maria",
+              fruto: "Uma profunda humildade",
+            },
+            {
+              numero: "II",
+              misterio:
+                "A visitação a Santa Isabel e a santificação de São João Batista",
+              fruto: "A caridade para com o próximo",
+            },
+            {
+              numero: "III",
+              misterio: "O nascimento no estábulo de Belém",
+              fruto:
+                "O desapego dos bens terrenos, o desprezo das riquezas e o amor da pobreza",
+            },
+            {
+              numero: "IV",
+              misterio: "A apresentação no templo e a purificação de Maria",
+              fruto: "Uma grande pureza de corpo e alma",
+            },
+            {
+              numero: "V",
+              misterio: "O reencontro de Jesus no templo",
+              fruto: "A verdadeira sabedoria",
+            },
+          ],
+        },
+        {
+          nome: "Mistérios dolorosos",
+          misterios: [
+            {
+              numero: "VI",
+              misterio: "A agonia no Jardim das Oliveiras",
+              fruto: "A contrição dos nossos pecados",
+            },
+            {
+              numero: "VII",
+              misterio: "A flagelação",
+              fruto: "A mortificação dos sentidos",
+            },
+            {
+              numero: "VIII",
+              misterio: "A coroação de espinhos",
+              fruto: "O desprezo do mundo",
+            },
+            {
+              numero: "IX",
+              misterio: "Jesus carrega a cruz",
+              fruto: "A paciência em todas as nossas cruzes",
+            },
+            {
+              numero: "X",
+              misterio: "A crucifixão e morte no Calvário",
+              fruto:
+                "A conversão dos pecadores, a perseverança dos justos e o alívio das almas do purgatório",
+            },
+          ],
+        },
+        {
+          nome: "Mistérios gloriosos",
+          misterios: [
+            {
+              numero: "XI",
+              misterio: "A ressurreição",
+              fruto: "O amor de Deus e o fervor no seu serviço",
+            },
+            {
+              numero: "XII",
+              misterio: "A ascensão",
+              fruto: "Um ardente desejo do céu",
+            },
+            {
+              numero: "XIII",
+              misterio: "A descida do Espírito Santo",
+              fruto: "A vinda do Espírito Santo às nossas almas",
+            },
+            {
+              numero: "XIV",
+              misterio: "A assunção de Nossa Senhora",
+              fruto: "Uma terna devoção a tão boa Mãe",
+            },
+            {
+              numero: "XV",
+              misterio: "A coroação de Nossa Senhora",
+              fruto: "A perseverança na graça e a coroa da glória",
+            },
+          ],
+        },
+      ],
+    },
+    ondeEncontrar:
+      "As fórmulas completas de oferecimento de cada dezena estão no método de São Luís Maria, no seu livreto ou devocionário.",
+    revisada: false,
+    procedencia:
+      "Os mistérios e os frutos seguem o método de São Luís Maria; o roteiro acima é resumo nosso, e não transcrição.",
+  },
+  {
+    id: "oracao-de-santo-agostinho",
+    nome: "Oração de Santo Agostinho",
+    proposito:
+      "A terceira semana a reza todo dia, por indicação do § 230. Montfort a transcreve no § 67 para pedir o amor ardente a Jesus Cristo, que é o que esta semana busca.",
+    origem:
+      "Meditationum lib. I, cap. XVIII, n. 2 (entre as obras de Santo Agostinho)",
+    latim: [
+      "Tu es Christus, pater meus sanctus, Deus meus pius, rex meus magnus, pastor meus bonus, magister meus unus, adiutor meus optimus, dilectus meus pulcherrimus, panis meus vivus, sacerdos meus in aeternum, dux meus ad patriam, lux mea vera, dulcedo mea sancta, via mea recta, sapientia mea praeclara, simplicitas mea pura, concordia mea pacifica, custodia mea tota, portio mea bona, salus mea sempiterna...",
+      "Christe Iesu, amabilis Domine, cur amavi, quare concupivi in omni vita mea quidquam praeter te Iesum Deum meum? Ubi eram quando tecum mente non eram? Iam ex hoc nunc, omnia desideria mea, incalescite et effluite in Dominum Iesum; currite, satis hactenus tardastis; properate quo pergitis; quaerite quem quaeritis. Iesu, qui non amat te, anathema sit; qui te non amat, amaritudinibus repleatur... O dulcis Iesu, te amet, in te delectetur, te admiretur omnis sensus bonus tuae conveniens laudi. Deus cordis mei et pars mea, Christe Iesu, deficiat cor meum spiritu suo, et vivas tu in me, et concalescat in spiritu meo vivus carbo amoris tui et excrescat in ignem perfectum; ardeat iugiter in ara cordis mei, ferveat in medullis meis, flagret in absconditis animae meae; in die consummationis meae consummatus inveniar apud te... Amen.",
+    ],
+    // O português entra quando for colado em content/transcricoes.ts;
+    // até lá, a página aponta o § 67 do exemplar da pessoa.
+    ...(AGOSTINHO.length > 0
+      ? {
+          portugues: AGOSTINHO,
+          procedencia:
+            "Original latino e tradução portuguesa transcritos do § 67 do Tratado.",
+        }
+      : {
+          ondeEncontrar:
+            "A tradução portuguesa está no § 67 do seu exemplar do Tratado, logo depois do original latino.",
+          procedencia: "Original latino transcrito do § 67 do Tratado.",
+        }),
+    revisada: true,
   },
 ] as const;
 

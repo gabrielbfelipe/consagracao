@@ -5,8 +5,10 @@ import {
   PRIMEIRO_PARAGRAFO,
   ULTIMO_PARAGRAFO,
   faixaDeLeitura,
+  oracoesDoDia,
   tamanhoDaLeitura,
 } from "./jornada";
+import { oracaoPorId } from "./oracoes";
 import { ETAPAS, TOTAL_DIAS } from "@/lib/jornada/etapas";
 
 describe("os trinta e três dias", () => {
@@ -21,12 +23,14 @@ describe("os trinta e três dias", () => {
     for (const d of DIAS) {
       expect(d.tema.length, `dia ${d.numero}`).toBeGreaterThan(0);
       expect(d.introducao.length, `dia ${d.numero}`).toBeGreaterThan(0);
-      expect(d.leitura.comentario.length, `dia ${d.numero}`).toBeGreaterThanOrEqual(2);
+      expect(
+        d.leitura.comentario.length,
+        `dia ${d.numero}`,
+      ).toBeGreaterThanOrEqual(2);
       expect(d.meditacao.length, `dia ${d.numero}`).toBeGreaterThanOrEqual(2);
       expect(d.exercicio.length, `dia ${d.numero}`).toBeGreaterThan(0);
       expect(d.jaculatoria.length, `dia ${d.numero}`).toBeGreaterThan(0);
       expect(d.resolucao.length, `dia ${d.numero}`).toBeGreaterThan(0);
-      expect(d.oracao.nome.length, `dia ${d.numero}`).toBeGreaterThan(0);
     }
   });
 });
@@ -62,7 +66,9 @@ describe("a leitura anda sempre para a frente", () => {
 
   it("nenhum dia termina antes de começar", () => {
     for (const d of DIAS) {
-      expect(d.leitura.ate, `dia ${d.numero}`).toBeGreaterThanOrEqual(d.leitura.de);
+      expect(d.leitura.ate, `dia ${d.numero}`).toBeGreaterThanOrEqual(
+        d.leitura.de,
+      );
     }
   });
 
@@ -131,9 +137,42 @@ describe("faixaDeLeitura", () => {
 describe("a disciplina de oração", () => {
   it("tem uma entrada por etapa, e cita o parágrafo de onde veio", () => {
     expect(DISCIPLINA_DAS_SEMANAS).toHaveLength(ETAPAS.length);
+    expect(DISCIPLINA_DAS_SEMANAS.map((d) => d.etapa)).toEqual(
+      ETAPAS.map((e) => e.id),
+    );
     for (const d of DISCIPLINA_DAS_SEMANAS) {
-      expect(d.todoDia.length).toBeGreaterThan(0);
+      expect(d.oracoes.length).toBeGreaterThan(0);
       expect(d.fonte).toMatch(/^§ \d+$/);
+    }
+  });
+
+  it("toda oração prescrita tem o texto na biblioteca", () => {
+    for (const d of DISCIPLINA_DAS_SEMANAS) {
+      for (const o of d.oracoes) {
+        expect(oracaoPorId(o.id), `${d.etapa}: ${o.id}`).not.toBeNull();
+      }
+    }
+  });
+
+  it("cada dia reza todas as orações da sua etapa", () => {
+    for (const etapa of ETAPAS) {
+      const esperadas = DISCIPLINA_DAS_SEMANAS.find(
+        (d) => d.etapa === etapa.id,
+      )!.oracoes.map((o) => o.id);
+      for (let n = etapa.primeiroDia; n < etapa.primeiroDia + etapa.dias; n++) {
+        expect(
+          oracoesDoDia(n).map((o) => o.oracao.id),
+          `dia ${n}`,
+        ).toEqual(esperadas);
+      }
+    }
+  });
+
+  it("as três semanas guardam a Ave, Estrela do Mar e a Ladainha do Espírito Santo", () => {
+    for (const d of DISCIPLINA_DAS_SEMANAS.slice(1)) {
+      const ids = d.oracoes.map((o) => o.id);
+      expect(ids, d.etapa).toContain("ave-maris-stella");
+      expect(ids, d.etapa).toContain("ladainha-do-espirito-santo");
     }
   });
 });

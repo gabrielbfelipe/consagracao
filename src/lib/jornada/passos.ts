@@ -41,7 +41,7 @@ export const PASSOS: readonly Passo[] = [
   {
     id: "reze",
     nome: "Reze",
-    instrucao: "A oração própria deste dia.",
+    instrucao: "As orações que esta etapa reza todos os dias.",
   },
   {
     id: "reflita",

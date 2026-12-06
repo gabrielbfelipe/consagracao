@@ -1,6 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { DIAS, DISCIPLINA_DAS_SEMANAS } from "@/content/jornada";
+import {
+  DIAS,
+  DISCIPLINA_DAS_SEMANAS,
+  nomeNaEtapa,
+} from "@/content/jornada";
 import { ETAPAS, TOTAL_DIAS } from "@/lib/jornada/etapas";
 import { PorticoDaSala } from "@/components/navegacao/PorticoDaSala";
 import { Rodape } from "@/components/vitrine/Rodape";
@@ -130,7 +134,7 @@ export default function Preparacao() {
               <ul className="mt-10 space-y-px">
                 {ETAPAS.map((etapa) => {
                   const disciplina = DISCIPLINA_DAS_SEMANAS.find(
-                    (s) => s.etapa === etapa.nome,
+                    (s) => s.etapa === etapa.id,
                   );
                   return (
                     <li
@@ -152,7 +156,7 @@ export default function Preparacao() {
 
                       {disciplina && (
                         <p className="mt-3 text-[0.95rem] leading-relaxed text-[color-mix(in_oklab,var(--texto)_58%,transparent)]">
-                          Todo dia: {disciplina.todoDia.join(" · ")}.
+                          Todo dia: {disciplina.oracoes.map(nomeNaEtapa).join(" · ")}.
                         </p>
                       )}
                     </li>

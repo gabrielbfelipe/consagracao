@@ -14,6 +14,8 @@ import type { Etapa } from "@/lib/jornada/etapas";
 import { marcarPassos, salvarTexto } from "@/lib/jornada/acoes";
 import { criarFila } from "@/lib/jornada/fila";
 import { faixaDeLeitura, tamanhoDaLeitura, type Dia } from "@/content/jornada";
+import type { Oracao } from "@/content/oracoes";
+import { TextoDaOracao } from "@/components/oracao/TextoDaOracao";
 
 type Props = {
   dia: Dia;
@@ -21,6 +23,8 @@ type Props = {
   jornadaId: string;
   passosFeitos: PassoId[];
   textos: { reflexao: string; registro: string };
+  /** As orações da etapa, que se rezam todas, todos os dias. */
+  oracoes: { nome: string; oracao: Oracao }[];
 };
 
 /**
@@ -47,6 +51,7 @@ export function CondutorDoDia({
   jornadaId,
   passosFeitos,
   textos,
+  oracoes,
 }: Props) {
   const router = useRouter();
   const [indice, setIndice] = useState(0);
@@ -71,9 +76,7 @@ export function CondutorDoDia({
     const todos = new Set(feitosAgora.current).add(novo);
     feitosAgora.current = todos;
     setFeitos(todos);
-    return enfileirar(() =>
-      marcarPassos(jornadaId, dia.numero, [...todos]),
-    );
+    return enfileirar(() => marcarPassos(jornadaId, dia.numero, [...todos]));
   }
 
   function irPara(novo: number) {
@@ -110,38 +113,38 @@ export function CondutorDoDia({
         {PASSOS.map((p, i) => {
           const alcancavel = passoAlcancavel(i, indice, feitos);
           return (
-          <li key={p.id} className="flex-1">
-            <button
-              type="button"
-              onClick={() => irPara(i)}
-              disabled={!alcancavel}
-              aria-current={i === indice ? "step" : undefined}
-              className="group block w-full py-3 disabled:cursor-not-allowed"
-            >
-              <span className="sr-only">
-                {p.nome}
-                {i === indice ? " (passo atual)" : ""}
-                {feitos.has(p.id) ? " — cumprido" : ""}
-                {!alcancavel ? " — abre depois dos anteriores" : ""}
-              </span>
-              <span
-                aria-hidden
-                data-estado={
-                  i === indice
-                    ? "atual"
-                    : feitos.has(p.id)
-                      ? "feito"
-                      : "adiante"
-                }
-                className="block h-px w-full transition-all duration-500 ease-[var(--ease-santuario)]
+            <li key={p.id} className="flex-1">
+              <button
+                type="button"
+                onClick={() => irPara(i)}
+                disabled={!alcancavel}
+                aria-current={i === indice ? "step" : undefined}
+                className="group block w-full py-3 disabled:cursor-not-allowed"
+              >
+                <span className="sr-only">
+                  {p.nome}
+                  {i === indice ? " (passo atual)" : ""}
+                  {feitos.has(p.id) ? " — cumprido" : ""}
+                  {!alcancavel ? " — abre depois dos anteriores" : ""}
+                </span>
+                <span
+                  aria-hidden
+                  data-estado={
+                    i === indice
+                      ? "atual"
+                      : feitos.has(p.id)
+                        ? "feito"
+                        : "adiante"
+                  }
+                  className="block h-px w-full transition-all duration-500 ease-[var(--ease-santuario)]
                   group-hover:h-[2px]
                   data-[estado=adiante]:bg-[color-mix(in_oklab,var(--color-bronze)_45%,transparent)]
                   data-[estado=feito]:bg-[color-mix(in_oklab,var(--color-ouro)_70%,transparent)]
                   data-[estado=atual]:h-[2px] data-[estado=atual]:bg-[var(--color-ouro-luz)]
                   data-[estado=atual]:shadow-[0_0_10px_color-mix(in_oklab,var(--color-ouro-luz)_70%,transparent)]"
-              />
-            </button>
-          </li>
+                />
+              </button>
+            </li>
           );
         })}
       </ol>
@@ -217,27 +220,53 @@ export function CondutorDoDia({
 
             {passo.id === "reze" && (
               <div>
-                <p className="font-[family-name:var(--font-livro)] text-3xl text-[var(--color-marfim)]">
-                  {dia.oracao.nome}
+                <p className="voz-livro text-[var(--texto-suave)]">
+                  {oracoes.length === 2
+                    ? "Estas duas orações"
+                    : `Estas ${NUMERAIS[oracoes.length] ?? oracoes.length} orações`}{" "}
+                  se rezam todos os dias desta etapa. Abra cada uma, reze-a, e
+                  passe à seguinte.
                 </p>
-                <p className="voz-livro mt-5 text-[var(--texto-suave)]">
-                  {dia.oracao.motivo}
-                </p>
-                {dia.oracao.id ? (
-                  <Link
-                    href={`/biblioteca/${dia.oracao.id}`}
-                    className="mt-8 inline-block font-[family-name:var(--font-livro)] text-base text-[var(--color-ouro)] underline
-                      decoration-[color-mix(in_oklab,var(--color-ouro)_45%,transparent)] underline-offset-[7px]
-                      transition-colors duration-500 hover:text-[var(--color-ouro-luz)]"
-                  >
-                    Ler o texto completo na biblioteca
-                  </Link>
-                ) : (
-                  <p className="mt-8 text-sm leading-relaxed text-[var(--texto-suave)]">
-                    Esta oração ainda não está na biblioteca. Até lá, reze-a
-                    pelo seu devocionário ou pelo exemplar do Tratado.
-                  </p>
-                )}
+
+                <ol className="mt-8 space-y-px">
+                  {oracoes.map(({ nome, oracao }, i) => (
+                    <li key={oracao.id}>
+                      <details className="group superficie-madeira">
+                        <summary className="flex cursor-pointer list-none items-baseline gap-4 px-6 py-5">
+                          <span
+                            aria-hidden
+                            className="font-[family-name:var(--font-livro)] text-[var(--color-ouro)] tabular-nums"
+                          >
+                            {i + 1}.
+                          </span>
+                          <span className="flex-1 font-[family-name:var(--font-livro)] text-xl leading-snug text-[var(--color-marfim)]">
+                            {nome}
+                          </span>
+                          <span
+                            aria-hidden
+                            className="text-sm text-[var(--color-ouro)] transition-transform duration-500 group-open:rotate-45"
+                          >
+                            +
+                          </span>
+                        </summary>
+                        <div className="px-6 pb-10">
+                          <p className="voz-livro text-[var(--texto-suave)]">
+                            {oracao.proposito}
+                          </p>
+                          <TextoDaOracao oracao={oracao} />
+                          <Link
+                            href={`/biblioteca/${oracao.id}`}
+                            className="mt-10 inline-block text-sm text-[var(--color-ouro)] underline
+                              decoration-[color-mix(in_oklab,var(--color-ouro)_45%,transparent)] underline-offset-[7px]
+                              transition-colors duration-500 hover:text-[var(--color-ouro-luz)]"
+                          >
+                            Abrir na biblioteca
+                          </Link>
+                        </div>
+                      </details>
+                    </li>
+                  ))}
+                </ol>
               </div>
             )}
 
@@ -346,6 +375,8 @@ export function CondutorDoDia({
     </div>
   );
 }
+
+const NUMERAIS: Record<number, string> = { 3: "três", 4: "quatro", 5: "cinco" };
 
 const ESTILO_BOTAO = `brilho-borda superficie-vidro inline-flex items-center px-10 py-3.5
   font-[family-name:var(--font-livro)] text-base tracking-[0.26em] indent-[0.26em] uppercase

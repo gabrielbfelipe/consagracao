@@ -3,7 +3,9 @@ import {
   DISCIPLINA_DAS_SEMANAS,
   diaPorNumero,
   faixaDeLeitura,
+  nomeNaEtapa,
 } from "@/content/jornada";
+import { ETAPAS } from "@/lib/jornada/etapas";
 import { diaEMes, type DataSimples } from "@/lib/agenda/dataSimples";
 
 /**
@@ -86,7 +88,7 @@ export function Previa({
           <div key={d.etapa} className="superficie-madeira px-7 py-6">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
               <h4 className="font-[family-name:var(--font-livro)] text-xl text-[var(--color-marfim)]">
-                {d.etapa}
+                {ETAPAS.find((e) => e.id === d.etapa)!.nome}
               </h4>
               <p className="font-[family-name:var(--font-livro)] text-sm text-[var(--color-ouro)]">
                 {d.fonte}
@@ -94,7 +96,7 @@ export function Previa({
             </div>
 
             <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-2">
-              {d.todoDia.map((o) => (
+              {d.oracoes.map(nomeNaEtapa).map((o) => (
                 <li
                   key={o}
                   className="font-[family-name:var(--font-livro)] text-[0.95rem] text-[var(--texto-suave)]
