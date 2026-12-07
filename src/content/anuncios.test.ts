@@ -30,6 +30,9 @@ const SALAS_SEM_ANUNCIO = [
   ["o cadastro", "cadastro/page.tsx"],
   ["as boas-vindas", "conta/bem-vindo/page.tsx"],
   ["a política de privacidade", "privacidade/page.tsx"],
+  ["o exame de consciência", "confissao/page.tsx"],
+  ["a carta da consagração", "grande-dia/formula/page.tsx"],
+  ["a carta para copiar à mão", "grande-dia/formula/transcrever/page.tsx"],
 ] as const;
 
 /** Todos os .tsx de src/app, para varrer o que foi realmente escrito. */

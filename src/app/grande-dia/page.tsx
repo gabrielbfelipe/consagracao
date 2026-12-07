@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { MOMENTOS } from "@/content/grandeDia";
-import { FORMULA_PENDENTE, ORACOES } from "@/content/oracoes";
+import { ORACOES } from "@/content/oracoes";
 import { Poeira } from "@/components/atmosphere/Poeira";
 import { jornadaAtual } from "@/lib/jornada/repositorio";
 import { porExtenso } from "@/lib/agenda/dataSimples";
@@ -111,19 +111,33 @@ export default async function GrandeDia() {
           </ul>
         </section>
 
-        {/* A fórmula: o que falta, dito sem rodeio. */}
-        <section className="mx-auto mt-20 max-w-[62ch]">
-          <h2 className="text-center font-[family-name:var(--font-livro)] text-3xl text-[var(--color-marfim)]">
-            A fórmula da consagração
+        {/* A carta: impressa ou copiada à mão, como o padre pedir. */}
+        <section className="mx-auto mt-20 max-w-[62ch] text-center">
+          <h2 className="font-[family-name:var(--font-livro)] text-3xl text-[var(--color-marfim)]">
+            A carta da consagração
           </h2>
-          <div className="superficie-pergaminho mt-10 px-8 py-10">
-            <p className="font-[family-name:var(--font-livro)] text-[1.15rem] leading-[1.8] text-[#2a1d12]">
-              {FORMULA_PENDENTE.enquantoIsso}
-            </p>
-            <p className="mt-6 text-sm leading-relaxed text-[#6b4f2e]">
-              {FORMULA_PENDENTE.aviso}
-            </p>
-          </div>
+          <p className="voz-livro mx-auto mt-6 text-[var(--texto-suave)]">
+            A fórmula que você lê diante do altar e entrega assinada ao
+            sacerdote. Imprima, ou copie à mão, conforme ele pedir.
+          </p>
+          <Link
+            href="/grande-dia/formula"
+            className="brilho-borda superficie-vidro mt-8 inline-flex items-center px-10 py-4
+              font-[family-name:var(--font-livro)] text-base tracking-[0.24em] uppercase
+              text-[var(--color-marfim)] transition-[box-shadow,color] duration-500
+              hover:text-[var(--color-ouro-luz)] hover:shadow-[inset_0_0_0_1px_var(--color-ouro)]"
+          >
+            Abrir a carta
+          </Link>
+          <p className="mt-8">
+            <Link
+              href="/confissao"
+              className="text-sm text-[var(--texto-suave)] underline decoration-[color-mix(in_oklab,var(--color-ouro)_35%,transparent)]
+                underline-offset-[6px] transition-colors hover:text-[var(--color-pergaminho)]"
+            >
+              Ainda não se confessou? Faça o exame de consciência
+            </Link>
+          </p>
         </section>
 
         {chegou && (

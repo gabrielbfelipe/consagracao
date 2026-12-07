@@ -1306,18 +1306,3 @@ export const ORACOES: readonly Oracao[] = [
 export function oracaoPorId(id: string): Oracao | null {
   return ORACOES.find((o) => o.id === id) ?? null;
 }
-
-/**
- * A fórmula da consagração.
- *
- * O texto de Montfort é de 1712 e está em domínio público no original
- * francês. Não o reproduzimos de memória: uma oração que alguém vai rezar
- * uma vez na vida não pode sair aproximada. Ela deve ser transcrita da
- * edição que a pessoa tem em mãos, ou de uma tradução conferida.
- */
-export const FORMULA_PENDENTE = {
-  aviso:
-    "O texto da consagração será exibido aqui quando for transcrito e conferido contra uma edição impressa.",
-  enquantoIsso:
-    "No Grande Dia, leia a fórmula no seu exemplar do Tratado. Ela está nas páginas finais, depois do capítulo sobre as práticas exteriores.",
-};

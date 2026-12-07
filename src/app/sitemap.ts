@@ -75,6 +75,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     },
     {
+      url: urlAbsoluta("/confissao"),
+      lastModified: publicacao,
+      changeFrequency: "yearly",
+      priority: 0.7,
+    },
+    {
       url: urlAbsoluta("/oracao"),
       lastModified: publicacao,
       changeFrequency: "monthly",

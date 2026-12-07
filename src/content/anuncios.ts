@@ -34,6 +34,9 @@
  *   /biblioteca/[oracao]  As orações em si. O índice pode ter anúncio; a
  *                oração aberta, não — ninguém abre o Veni Creator para
  *                comparar preços.
+ *   /confissao   O exame de consciência: a lista de pecados de alguém, na
+ *                tela. Nenhum anúncio pertence ao lado disso.
+ *   /grande-dia/formula  A carta da consagração, para imprimir ou copiar.
  *   /entrar, /cadastro    Formulários. Anúncio ao lado de um campo de senha
  *                derruba o cadastro e parece golpe.
  *

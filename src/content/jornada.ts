@@ -33,8 +33,8 @@
  * mesmos em qualquer edição numerada, e o comentário é escrito aqui — é
  * paráfrase e explicação, nunca transcrição. As traduções do Tratado
  * pertencem a quem as fez, e a leitura se faz no exemplar que a pessoa
- * adquiriu. O mesmo vale para a fórmula de consagração, que Montfort manda
- * recitar no § 231 e que não é reproduzida aqui.
+ * adquiriu. A fórmula de consagração, que Montfort manda recitar no § 231,
+ * vive à parte, em content/formula.ts.
  *
  * ESTADO DO CONTEÚDO
  * Nada deste arquivo deve ir a produção sem revisão pastoral. O campo

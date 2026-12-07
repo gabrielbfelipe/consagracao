@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { AvisoDeConfissao } from "@/components/jornada/AvisoDeConfissao";
+import { pedeConfissao } from "@/lib/jornada/confissao";
 import type { Metadata } from "next";
 import { Colunata } from "@/components/jornada/Colunata";
 import { PorticoDaSala } from "@/components/navegacao/PorticoDaSala";
@@ -182,6 +184,13 @@ function EmCurso({ jornada }: { jornada: Jornada }) {
           onde parou; nada do que você viveu se perdeu.
         </p>
       )}
+
+      {jornada.situacao.fase === "em-curso" &&
+        pedeConfissao(dia, jornada.situacao.diasAteConsagracao) && (
+          <div className="mt-12 text-left">
+            <AvisoDeConfissao faltam={jornada.situacao.diasAteConsagracao} />
+          </div>
+        )}
 
       <Botao href={`/dia/${dia}`}>Entrar no dia {dia}</Botao>
 

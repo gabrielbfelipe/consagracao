@@ -563,3 +563,59 @@ aside[data-anuncio] {
 aside[data-anuncio]:has(ins[data-ad-status="filled"]) {
   display: block;
 }
+
+/* ==========================================================================
+   Impressão
+   A casa é escura na tela, mas o papel é branco. Quando a página tem uma
+   `.folha-impressa` (posta direto no <body> por NaImpressao), só ela sai na
+   impressora: tudo o mais do <body> deixa de existir no papel.
+   ========================================================================== */
+
+.folha-impressa {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  body:has(> .folha-impressa) > :not(.folha-impressa) {
+    display: none !important;
+  }
+
+  .folha-impressa {
+    display: block;
+    color: #1d140c;
+    background: #fff;
+  }
+
+  /* A página que não se imprime: a da transcrição à mão. */
+  body:has(.nao-imprimir) > * {
+    display: none !important;
+  }
+  body:has(.nao-imprimir)::after {
+    content: "Esta página é para ser copiada à mão, e não impressa.";
+    display: block;
+    padding-top: 40mm;
+    text-align: center;
+    font: 14pt Georgia, serif;
+    color: #1d140c;
+  }
+}
+
+/* O texto que só se lê: não se seleciona, não se arrasta, não se copia. */
+.so-leitura {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}

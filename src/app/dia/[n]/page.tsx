@@ -7,6 +7,9 @@ import { TOTAL_DIAS, etapaDoDia } from "@/lib/jornada/etapas";
 import { jornadaAtual } from "@/lib/jornada/repositorio";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { PorticoDaSala } from "@/components/navegacao/PorticoDaSala";
+import { AvisoDeConfissao } from "@/components/jornada/AvisoDeConfissao";
+import { pedeConfissao } from "@/lib/jornada/confissao";
+import { diferencaEmDias } from "@/lib/agenda/dataSimples";
 
 type Props = { params: Promise<{ n: string }> };
 
@@ -36,6 +39,7 @@ export default async function DiaDaJornada({ params }: Props) {
   if (!jornada) redirect("/calendario");
 
   const textos = await textosDoDia(jornada.id, numero);
+  const faltam = diferencaEmDias(jornada.hoje, jornada.consagracao);
 
   return (
     <div data-sala={etapa.sala} className="luz-alta min-h-dvh">
@@ -67,6 +71,12 @@ export default async function DiaDaJornada({ params }: Props) {
             className="mt-9 h-px w-full bg-[linear-gradient(to_right,var(--color-ouro),transparent)]"
           />
         </header>
+
+        {pedeConfissao(numero, faltam) && (
+          <div className="mt-12">
+            <AvisoDeConfissao faltam={faltam} />
+          </div>
+        )}
 
         <div className="mt-14">
           {dia ? (

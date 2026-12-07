@@ -59,6 +59,11 @@ export function Rodape() {
                 </Link>
               </li>
               <li>
+                <Link href="/confissao" className={ELO}>
+                  Exame de consciência
+                </Link>
+              </li>
+              <li>
                 <Link href="/oracao" className={ELO}>
                   Um momento de oração
                 </Link>
