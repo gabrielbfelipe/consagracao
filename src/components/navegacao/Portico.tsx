@@ -13,7 +13,7 @@ import { sair } from "@/app/conta/acoes";
  * capitulares espaçadas, nada de ícones. Some do caminho quando não se olha
  * para ela.
  *
- * No celular a inscrição não cabe: cinco salas, a saída e o pedido de
+ * No celular a inscrição não cabe: seis salas, a saída e o pedido de
  * oração empilhavam-se em quatro linhas e empurravam a sala para baixo.
  * Abaixo de `lg` ficam a saudação e um recolhimento; o resto espera dentro
  * dele, em tela cheia, como no pórtico da rua.
@@ -25,6 +25,9 @@ const SALAS = [
   { href: "/diario", nome: "Diário" },
   { href: "/calendario", nome: "Calendário" },
   { href: "/cadeias", nome: "Cadeias" },
+  // Aberta a quem está dentro em qualquer momento, não só nos dias da
+  // jornada que pedem a confissão: o sacramento não espera a consagração.
+  { href: "/confissao", nome: "Confissão" },
 ] as const;
 
 export function Portico({
